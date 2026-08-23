@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>surat untuk velove</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:opsz,wght@14..32,300..500&display=swap" rel="stylesheet">
+  <style>
+    /* reset & base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #101522;
+      color: #f0e8e0;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .heading {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .section {
+      min-height: 100vh;
+      width: 100%;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      transition: background 0.6s;
+    }
+    .container {
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    /* opening screen */
+    #opening {
+      background: #0b0f1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      z-index: 30;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+    #opening.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+    }
+    .particle-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50%;
+      animation: twinkle 4s infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+    .glow-soft {
+      box-shadow: 0 0 60px rgba(216, 160, 168, 0.15);
+    }
+    .btn-play {
+      background: rgba(255, 248, 240, 0.06);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 248, 240, 0.2);
+      color: #f0e8e0;
+      padding: 1rem 2.8rem;
+      border-radius: 60px;
+      font-size: 1.4rem;
+      font-weight: 400;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 1px;
+      transition: all 0.4s;
+      margin-top: 2rem;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    .btn-play:hover {
+      background: rgba(216, 160, 168, 0.2);
+      border-color: #d8a0a8;
+      transform: scale(1.02);
+      box-shadow: 0 0 40px rgba(216, 160, 168, 0.2);
+    }
+    .opening-text {
+      font-size: clamp(1.8rem, 8vw, 3.8rem);
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      color: #fff8f0;
+      text-shadow: 0 0 30px rgba(216, 160, 168, 0.3);
+      margin: 0.2rem 0;
+    }
+    .opening-sub {
+      font-size: clamp(1rem, 3.5vw, 1.4rem);
+      color: #d8c8c0;
+      margin-top: 0.8rem;
+      font-weight: 300;
+    }
+    /* music player */
+    #music-controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 50;
+      display: flex;
+      gap: 12px;
+      background: rgba(16, 21, 34, 0.6);
+      backdrop-filter: blur(12px);
+      padding: 8px 16px 8px 12px;
+      border-radius: 40px;
+      border: 1px solid rgba(255, 248, 240, 0.08);
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.8s;
+      pointer-events: none;
+    }
+    #music-controls.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: #f0e8e0;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.7;
+    }
+    .ctrl-btn:hover { opacity: 1; }
+    .visualizer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+    }
+    .bar {
+      width: 3px;
+      height: 12px;
+      background: #d8a0a8;
+      border-radius: 2px;
+      animation: pulse 0.8s infinite alternate ease-in-out;
+      opacity: 0.6;
+    }
+    .bar:nth-child(2) { animation-delay: 0.2s; height: 16px; }
+    .bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
+    .bar:nth-child(4) { animation-delay: 0.6s; height: 18px; }
+    .bar:nth-child(5) { animation-delay: 0.8s; height: 12px; }
+    @keyframes pulse {
+      0% { transform: scaleY(0.5); }
+      100% { transform: scaleY(1); }
+    }
+    /* sections */
+    .section-soft {
+      background: #fff8f0;
+      color: #1e1a1a;
+    }
+    .section-dark {
+      background: #101522;
+      color: #f0e8e0;
+    }
+    .section-pink {
+      background: #f8dde5;
+      color: #2a1e22;
+    }
+    .section-cream {
+      background: #fff8f0;
+      color: #1e1a1a;
+    }
+    .heading-xl {
+      font-size: clamp(2.6rem, 10vw, 4.8rem);
+      line-height: 1.1;
+      font-weight: 600;
+    }
+    .heading-lg {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+    }
+    .sub {
+      font-size: clamp(1rem, 2.8vw, 1.4rem);
+      opacity: 0.8;
+      margin-top: 0.8rem;
+    }
+    .text-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: revealUp 0.9s forwards;
+    }
+    @keyframes revealUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.7s; }
+    .delay-4 { animation-delay: 1.0s; }
+    .delay-5 { animation-delay: 1.3s; }
+    .mt-4 { margin-top: 2rem; }
+    .mt-2 { margin-top: 1.2rem; }
+    .text-center { text-align: center; }
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.8rem;
+      margin: 2rem 0;
+    }
+    .polaroid {
+      background: #fff8f0;
+      padding: 8px 8px 28px 8px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+      transform: rotate(var(--rot, 0deg));
+      transition: all 0.3s;
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+    }
+    .polaroid .caption {
+      font-size: 0.7rem;
+      color: #3a2e2a;
+      padding: 6px 4px 0;
+      text-align: center;
+      font-style: italic;
+      letter-spacing: 0.3px;
+    }
+    .polaroid:nth-child(1) { --rot: -2deg; }
+    .polaroid:nth-child(2) { --rot: 3deg; }
+    .polaroid:nth-child(3) { --rot: -1.5deg; }
+    .polaroid:nth-child(4) { --rot: 4deg; }
+    .polaroid:nth-child(5) { --rot: -3deg; }
+    .polaroid:nth-child(6) { --rot: 2deg; }
+    /* modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.4s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-content {
+      max-width: 90vw;
+      max-height: 90vh;
+      background: #fff8f0;
+      padding: 20px 20px 30px;
+      border-radius: 16px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+      transform: scale(0.95);
+      transition: 0.3s;
+      width: 480px;
+    }
+    .modal-overlay.open .modal-content {
+      transform: scale(1);
+    }
+    .modal-content img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .modal-content .caption {
+      color: #2a1e1a;
+      text-align: center;
+      font-style: italic;
+      margin-top: 12px;
+      font-size: 1rem;
+    }
+    .btn-close-modal {
+      background: #681f32;
+      color: white;
+      border: none;
+      padding: 8px 24px;
+      border-radius: 40px;
+      margin-top: 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    /* tombol yes / need time */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+    .btn-primary {
+      background: #681f32;
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 60px;
+      font-size: 1.2rem;
+      font-weight: 400;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 8px 24px rgba(104, 31, 50, 0.3);
+      min-width: 160px;
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      background: #7f2840;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: #1e1a1a;
+      border: 1px solid #d8a0a8;
+      padding: 1rem 3rem;
+      border-radius: 60px;
+      font-size: 1.2rem;
+      font-family: 'Playfair Display', serif;
+      cursor: pointer;
+      transition: 0.3s;
+      min-width: 160px;
+    }
+    .btn-secondary:hover {
+      background: rgba(216, 160, 168, 0.08);
+    }
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+    .heart-float {
+      position: fixed;
+      font-size: 2rem;
+      animation: floatUp 8s linear forwards;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.6;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+      100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+    }
+    .fade-out-music {
+      transition: opacity 3s ease;
+    }
+    /* responsive */
+    @media (max-width: 480px) {
+      .polaroid-grid { gap: 1rem; }
+      .btn-primary, .btn-secondary { min-width: 140px; padding: 0.8rem 1.8rem; }
+    }
+    /* hidden utility */
+    .hidden-section { display: none; }
+    .spacer { height: 10vh; }
+  </style>
+</head>
+<body>
+
+<!-- OPENING SCREEN -->
+<div id="opening">
+  <div class="particle-bg" id="particles"></div>
+  <div class="container" style="text-align:center; z-index:5;">
+    <div class="opening-text" style="font-weight:300;">Hi, Velove.</div>
+    <div class="opening-sub" style="margin-top:1.2rem; opacity:0.7;">Ada sesuatu yang sebenarnya sudah lama ingin aku sampaikan...</div>
+    <div class="opening-sub" style="margin-top:0.4rem;">Tapi kali ini, aku ingin kamu membacanya sambil ditemani sebuah lagu.</div>
+    <button class="btn-play" id="playBtn">🎵 PLAY OUR SONG</button>
+  </div>
+</div>
+
+<!-- MUSIC CONTROLS -->
+<div id="music-controls">
+  <button class="ctrl-btn" id="playPauseBtn" aria-label="play/pause">⏸</button>
+  <button class="ctrl-btn" id="muteBtn" aria-label="mute">🔊</button>
+  <div class="visualizer" id="visualizer">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </div>
+</div>
+
+<!-- MAIN SECTIONS (hidden initially) -->
+<main id="mainContent" style="display:none;">
+
+  <!-- 2. DO YOU REMEMBER? -->
+  <section class="section section-cream" id="section2">
+    <div class="container text-center">
+      <h2 class="heading-lg text-reveal delay-1" style="color:#681f32;">Do you remember?</h2>
+      <div class="sub text-reveal delay-2" style="max-width:500px; margin:1rem auto;">
+        Kita sudah saling mengenal cukup lama. Banyak hal yang berubah sejak pertama kali kita kenal. Banyak hal yang mungkin sudah kita lupa. Tapi ternyata ada beberapa hal tentang kamu yang masih aku ingat.
+      </div>
+      <div class="sub text-reveal delay-3" style="margin-top:1.8rem;">Dan mungkin... ada satu hal yang baru aku sadari belakangan ini.</div>
+      <div class="sub text-reveal delay-4" style="font-size:1.6rem; font-family:'Playfair Display',serif; margin-top:1.8rem; color:#681f32;">Aku mulai melihat kamu dengan cara yang berbeda.</div>
+    </div>
+  </section>
+
+  <!-- 3. OUR MEMORIES -->
+  <section class="section section-soft" id="section3">
+    <div class="container">
+      <h2 class="heading-lg text-center" style="color:#681f32;">Our memories</h2>
+      <div class="polaroid" data-caption="Kenangan indah bersama">
+  <img src="assets/foto/photo4.jpg.jpeg" alt="memory 1">
+  <div class="caption">One of the moments I'll always remember.</div>
+</div>
+   <div class="polaroid" data-caption="Kenangan indah bersama">
+  <img src="assets/foto/photo2.jpg.jpeg" alt="memory 1">
+  <div class="caption">Simple moment, special memory.</div>
+</div>
+    <div class="polaroid" data-caption="Kenangan indah bersama">
+  <img src="assets/foto/photo3.jpg.jpeg" alt="memory 1">
+  <div class="caption">Maybe you didn't notice, but I did.</div>
+</div>
+ <div class="polaroid" data-caption="Kenangan indah bersama">
+  <img src="assets/foto/photo1.jpg.jpeg" alt="memory 1">
+  <div class="caption">Didn't know this moment would mean so much.</div>
+</div>
+<div class="polaroid" data-caption="Kenangan indah bersama">
+  <img src="assets/foto/photo7.jpg.jpeg" alt="memory 1">
+  <div class="caption">A little memory of us.</div>
+</div>
+<div class="polaroid" data-caption="Kenangan indah bersama">
+  <img src="assets/foto/photo8.jpg.jpeg" alt="memory 1">
+  <div class="caption">And this one, I keep close.</div>
+</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WHY YOU? -->
+  <section class="section section-pink" id="section4">
+    <div class="container text-center">
+      <h2 class="heading-lg" style="color:#681f32;">So... why you?</h2>
+      <div class="sub text-reveal delay-1" style="margin-top:1.5rem;">Karena ngobrol sama kamu selalu terasa nyaman.</div>
+      <div class="sub text-reveal delay-2">Karena hal-hal kecil tentang kamu sering aku ingat.</div>
+      <div class="sub text-reveal delay-3">Karena kamu punya cara sendiri untuk membuat hari biasa terasa lebih menyenangkan.</div>
+      <div class="sub text-reveal delay-4">Karena entah sejak kapan, aku mulai menunggu percakapan kita.</div>
+      <div class="sub text-reveal delay-5" style="margin-top:2rem; font-size:1.6rem; font-family:'Playfair Display',serif; color:#681f32;">Dan tanpa sadar...</div>
+      <div class="heading-lg text-reveal delay-5" style="margin-top:1rem; color:#681f32;">I started falling for you.</div>
+    </div>
+  </section>
+
+  <!-- 5. THE TRUTH -->
+  <section class="section section-dark" id="section5">
+    <div class="container text-center">
+      <div class="text-reveal delay-1" style="font-size:clamp(1.8rem,5vw,2.8rem); font-family:'Playfair Display',serif;">Velove...</div>
+      <div class="sub text-reveal delay-2" style="margin-top:1rem;">Aku nggak tahu sejak kapan.</div>
+      <div class="sub text-reveal delay-3">Aku nggak tahu bagaimana awalnya.</div>
+      <div class="sub text-reveal delay-4">Tapi aku tahu apa yang aku rasakan sekarang.</div>
+      <div class="heading-xl text-reveal delay-5" style="margin-top:2rem; color:#f8dde5;">"I LIKE YOU."</div>
+      <div class="sub text-reveal delay-5" style="font-size:1.4rem;">More than just a friend.</div>
+      <div class="sub text-reveal delay-5" style="margin-top:1.2rem;">Dan kali ini, aku ingin jujur tentang itu.</div>
+    </div>
+  </section>
+
+  <!-- 6. THE QUESTION -->
+  <section class="section section-cream" id="section6">
+    <div class="container text-center">
+      <div class="heading-lg" style="color:#681f32;">Jadi, Velove...</div>
+      <div class="heading-xl" style="color:#681f32; margin:0.6rem 0;">Would you give me a chance?</div>
+      <div class="sub" style="max-width:400px; margin:0.8rem auto;">Kesempatan untuk mengenal satu sama lain lebih dari sekadar teman.</div>
+      <div class="btn-group">
+        <button class="btn-primary" id="yesBtn">❤️ YES</button>
+        <button class="btn-secondary" id="needTimeBtn">🤍 I NEED SOME TIME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. YES response (hidden) -->
+  <section class="section section-pink hidden-section" id="sectionYes">
+    <div class="container text-center">
+      <div class="heading-lg" style="color:#681f32;">Wait... Did you really say YES? ❤️</div>
+      <div class="heading-lg" style="margin-top:1rem; color:#681f32;">Then maybe... this is where our new story begins.</div>
+      <button class="btn-primary" style="margin-top:2rem;" id="startChapterBtn">Start Our New Chapter →</button>
+      <div id="chapterMessage" style="margin-top:2rem; display:none;">
+        <p style="font-size:1.2rem;">Thank you for giving me a chance.</p>
+        <p>Whatever happens next... I'm just happy that I finally told you how I feel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. NEED TIME response -->
+  <section class="section section-soft hidden-section" id="sectionNeedTime">
+    <div class="container text-center">
+      <div class="heading-lg" style="color:#681f32;">That's okay, Velove. 🤍</div>
+      <div class="sub" style="max-width:480px; margin:1.2rem auto;">Aku nggak pernah ingin kamu merasa harus menjawab sesuatu sebelum kamu siap. Aku cuma ingin kamu tahu apa yang selama ini aku rasakan. So... take your time.</div>
+      <div class="sub" style="margin-top:1.8rem;">Whatever your answer is, thank you for reading this far.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL POLAROID -->
+<div class="modal-overlay" id="polaroidModal">
+  <div class="modal-content">
+    <img id="modalImg" src="" alt="memory enlarged">
+    <div class="caption" id="modalCaption"></div>
+    <div style="text-align:center;"><button class="btn-close-modal" id="closeModalBtn">Tutup</button></div>
+  </div>
+</div>
+
+<!-- CONFETTI / HEARTS container -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+  (function(){
+    // ---- STARS ----
+    const particles = document.getElementById('particles');
+    for (let i = 0; i < 70; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 5 + 's';
+      star.style.width = (1 + Math.random() * 3) + 'px';
+      star.style.height = star.style.width;
+      particles.appendChild(star);
+    }
+
+    // ---- MUSIC ----
+    const audio = new Audio('assets/music/bergema.mp3.webm');
+    audio.loop = true;
+    audio.volume = 0, 4;
+
+    const playBtn = document.getElementById('playBtn');
+    const opening = document.getElementById('opening');
+    const mainContent = document.getElementById('mainContent');
+    const musicControls = document.getElementById('music-controls');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    let isPlaying = false;
+    let isMuted = false;
+    let fadeInterval = null;
+
+    function fadeIn(volTarget = 0.5, duration = 2000) {
+      if (fadeInterval) clearInterval(fadeInterval);
+      const start = audio.volume;
+      const diff = volTarget - start;
+      const steps = 30;
+      let step = 0;
+      fadeInterval = setInterval(() => {
+        step++;
+        const progress = step / steps;
+        audio.volume = start + diff * Math.min(progress, 1);
+        if (progress >= 1) {
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+        }
+      }, duration / steps);
+    }
+
+    function fadeOut(duration = 3000) {
+      if (fadeInterval) clearInterval(fadeInterval);
+      const start = audio.volume;
+      const steps = 30;
+      let step = 0;
+      fadeInterval = setInterval(() => {
+        step++;
+        const progress = step / steps;
+        audio.volume = start * (1 - progress);
+        if (progress >= 1 || audio.volume <= 0.01) {
+          audio.volume = 0;
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+          audio.pause();
+          isPlaying = false;
+          playPauseBtn.textContent = '▶';
+        }
+      }, duration / steps);
+    }
+
+    function startMusic() {
+      audio.play().then(() => {
+        isPlaying = true;
+        playPauseBtn.textContent = '⏸';
+        fadeIn(0.4, 1800);
+        musicControls.classList.add('show');
+      }).catch(() => {});
+    }
+
+    playBtn.addEventListener('click', () => {
+      startMusic();
+      opening.classList.add('hidden');
+      mainContent.style.display = 'block';
+      // trigger scroll to section2
+      setTimeout(() => {
+        document.getElementById('section2').scrollIntoView({ behavior: 'smooth' });
+      }, 400);
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        audio.play().then(() => {
+          isPlaying = true;
+          playPauseBtn.textContent = '⏸';
+          if (audio.volume < 0.1) fadeIn(0.4, 1000);
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        isPlaying = false;
+        playPauseBtn.textContent = '▶';
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      audio.muted = isMuted;
+      muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    // ---- POLAROID MODAL ----
+    const modal = document.getElementById('polaroidModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalCaption = document.getElementById('modalCaption');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    document.querySelectorAll('.polaroid').forEach(el => {
+      el.addEventListener('click', function() {
+        const img = this.querySelector('img');
+        const caption = this.dataset.caption || this.querySelector('.caption')?.textContent || '';
+        modalImg.src = img.src;
+        modalCaption.textContent = caption;
+        modal.classList.add('open');
+      });
+    });
+    closeModalBtn.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.remove('open'); });
+
+    // ---- YES / NEED TIME ----
+    const yesBtn = document.getElementById('yesBtn');
+    const needTimeBtn = document.getElementById('needTimeBtn');
+    const sectionYes = document.getElementById('sectionYes');
+    const sectionNeedTime = document.getElementById('sectionNeedTime');
+    const startChapterBtn = document.getElementById('startChapterBtn');
+    const chapterMessage = document.getElementById('chapterMessage');
+    const readAgainBtn = document.getElementById('readAgainBtn');
+
+    function showYes() {
+      sectionYes.classList.remove('hidden-section');
+      sectionNeedTime.classList.add('hidden-section');
+      document.getElementById('section6').classList.add('hidden-section');
+      // confetti + hearts
+      launchConfetti();
+      // floating hearts
+      for (let i=0; i<20; i++) {
+        setTimeout(() => createHeart(), i*150);
+      }
+    }
+
+    function showNeedTime() {
+      sectionNeedTime.classList.remove('hidden-section');
+      sectionYes.classList.add('hidden-section');
+      document.getElementById('section6').classList.add('hidden-section');
+    }
+
+    yesBtn.addEventListener('click', showYes);
+    needTimeBtn.addEventListener('click', showNeedTime);
+
+    startChapterBtn.addEventListener('click', () => {
+      chapterMessage.style.display = 'block';
+      startChapterBtn.style.display = 'none';
+    });
+
+    readAgainBtn.addEventListener('click', () => {
+      window.location.reload();
+    });
+
+    // ---- confetti & hearts ----
+    function launchConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#f8dde5', '#d8a0a8', '#681f32', '#fff8f0', '#ffb3c6'];
+      for (let i=0; i<80; i++) {
+        const el = document.createElement('div');
+        el.style.position = 'absolute';
+        el.style.width = (6 + Math.random()*8) + 'px';
+        el.style.height = (6 + Math.random()*8) + 'px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-10%';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.transform = `rotate(${Math.random()*360}deg)`;
+        el.style.opacity = 0.8 + Math.random()*0.2;
+        el.style.animation = `confettiFall ${4+Math.random()*6}s linear forwards`;
+        el.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 8000);
+      }
+    }
+    // inject keyframe for confetti
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = `
+      @keyframes confettiFall {
+        0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+        100% { transform: translateY(110vh) rotate(720deg) scale(0.4); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(styleSheet);
+
+    function createHeart() {
+      const el = document.createElement('div');
+      el.className = 'heart-float';
+      el.textContent = '❤️';
+      el.style.left = Math.random() * 90 + 5 + '%';
+      el.style.top = '100%';
+      el.style.fontSize = (1.2 + Math.random() * 1.8) + 'rem';
+      el.style.animationDuration = 8 + Math.random() * 6 + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 14000);
+    }
+
+    // ---- scroll trigger for fade-out ending (last section) ----
+    const endSection = document.getElementById('sectionEnd');
+    let fadeOutTriggered = false;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !fadeOutTriggered && isPlaying) {
+          fadeOutTriggered = true;
+          fadeOut(4000);
+        }
+      });
+    }, { threshold: 0.5 });
+    observer.observe(endSection);
+
+    // ---- jika user scroll ke ending, fade out ----
+    // fallback: check scroll
+    window.addEventListener('scroll', () => {
+      const rect = endSection.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.5 && !fadeOutTriggered && isPlaying) {
+        fadeOutTriggered = true;
+        fadeOut(4000);
+      }
+    });
+
+    // ---- jika modal terbuka, tetap play ----
+    // ---- placeholder images ----
+    console.log('💌 website untuk Velove siap.');
+  })();
+</script>
+</body>
+</html>
